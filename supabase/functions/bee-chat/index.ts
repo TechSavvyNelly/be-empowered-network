@@ -10,7 +10,7 @@ import { corsHeaders, json } from "../_shared/lib.ts";
 import { SYSTEM_PROMPT } from "./prompt.ts";
 import { isCrisis } from "./safety.ts";
 
-const MODEL = "claude-opus-5";
+const MODEL = "claude-sonnet-5-5";
 const MAX_TURNS = 12;          // keep the tail; cost and focus both suffer past this
 const MAX_CHARS = 2000;        // per message
 
@@ -79,9 +79,13 @@ Deno.serve(async (req) => {
   try {
     const response = await client.beta.messages.create({
       model: MODEL,
-      max_tokens: 700,
+      // Any thinking counts toward this cap as well as the reply. The prompt
+      // keeps replies to a few sentences; the headroom is so a turn that
+      // does think isn't cut off mid-reply. Only generated tokens are billed.
+      max_tokens: 2000,
       // Chat is latency-sensitive and the turns are short; low effort is
-      // the right trade here, and it keeps the per-turn cost sane.
+      // the right trade here, and it keeps the per-turn cost sane. At low,
+      // the model skips thinking on most simple messages.
       output_config: { effort: "low" },
       // Frozen prefix, cached: the prompt is ~1.2k tokens and never varies.
       system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],

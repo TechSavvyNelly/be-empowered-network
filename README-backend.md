@@ -16,7 +16,7 @@ Static site on Railway; everything dynamic runs on Supabase
 | Events + RSVPs | `events.js`, `data-sync.js` | `events`, `rsvps` |
 | Directory | `directory.js`, `data-sync.js` | `directory_entries` |
 | Admin | `admin.html`, `admin.js` | RLS + `profiles.is_admin` |
-| "Bee" chat | `chat.js`, `chat-copy.js` | `bee-chat` → Claude Opus 5 |
+| "Bee" chat | `chat.js`, `chat-copy.js` | `bee-chat` → Claude Sonnet 5.5 |
 
 ## Deploy
 
@@ -55,7 +55,7 @@ is deliberately a deliberate act in the dashboard.
 
 ## Bee (the chat companion)
 
-Bee speaks English and Nigerian Pidgin, and is backed by Claude Opus 5
+Bee speaks English and Nigerian Pidgin, and is backed by Claude Sonnet 5.5
 through the `bee-chat` Edge Function.
 
 **The crisis check is a boundary, not a feature.** It runs twice: in the
@@ -73,9 +73,12 @@ having a bad day.
 supabase secrets set ANTHROPIC_API_KEY='sk-ant-...' --project-ref wsytzmqxktvzxpwcfjyw
 ```
 
-Cost: roughly 1.8p–2p per turn at `effort: low` with the system prompt
-cached, so about 20p for a full conversation. `response.usage` is returned
-to the client for monitoring.
+Cost: Claude Sonnet 5.5 charges 40% of Claude Opus 5's per-token rates
+($2 / $10 per million input / output tokens, cache reads $0.10), so expect
+roughly 0.7p–0.8p per turn at `effort: low` with the system prompt cached,
+under 10p for a full conversation. That is an estimate scaled from the
+earlier Opus 5 figure; re-measure it from `response.usage`, which is
+returned to the client for monitoring.
 
 Two test files guard this:
 ```sh
